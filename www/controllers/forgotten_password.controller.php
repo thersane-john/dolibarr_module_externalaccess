@@ -41,6 +41,11 @@ class ForgottenPasswordController extends Controller
 		$context->doNotDisplayHeaderBar = 1;
 		$context->doNotDisplayMenu = 0;
 
+		// The feature can be disabled from the setup: no action at all in that case
+		if (!$this->checkAccess()) {
+			return;
+		}
+
 
 		// Load translation files required by page
 		$langs->loadLangs(array('errors', 'users', 'companies', 'ldap', 'other'));
@@ -78,11 +83,16 @@ class ForgottenPasswordController extends Controller
 			if ($context->action == 'validatenewpassword' && $this->username && $this->passwordhash)
 			{
 				$edituser = new UserExternalAccess($db);
-				$result = $edituser->fetch('', $_GET["username"]);
+				$result = $edituser->fetch('', $this->username);
 
-				if ($result < 0)
+				// Only an active external user with a pending reset request can validate it: an empty pass_temp
+				// would otherwise match the hash of an empty string and reset any account (internal ones included)
+				$canValidate = ($result > 0 && !empty($edituser->pass_temp) && $edituser->socid > 0 && (int) $edituser->status === 1);
+
+				if (!$canValidate)
 				{
-					$this->tpl->message.= '<div class="text-danger">'.dol_escape_htmltag($langs->trans("ErrorLoginDoesNotExists", $this->username)).'</div>';
+					$langs->load("errors");
+					$this->tpl->message.= '<div class="text-danger">'.$langs->trans("ErrorFailedToValidatePasswordReset").'</div>';
 				} else {
 					if (dol_verifyHash($edituser->pass_temp, $this->passwordhash))
 					{
@@ -122,8 +132,14 @@ class ForgottenPasswordController extends Controller
 						$result = $edituser->fetch('', '', '', 1, -1, $this->username);
 					}
 
+					// The portal only manages external users: internal accounts are handled like unknown logins
+					if ($result > 0 && (empty($edituser->socid) || (int) $edituser->status !== 1)) {
+						$result = 0;
+						$edituser->error = 'USERNOTFOUND';
+					}
+
 					$this->tpl->message.= '<div class="margin-top-if-not-empty">';
-					if ($result <= 0 && $edituser->error == 'USERNOTFOUND')
+					if ($result <= 0)
 					{
 						$this->tpl->message.= '<div class="alert alert-info">';
 						if (!$isanemail) {
@@ -136,7 +152,8 @@ class ForgottenPasswordController extends Controller
 					} else {
 						if (!$edituser->email)
 						{
-							$this->tpl->message.= '<div class="alert alert-danger">'.$langs->trans("ErrorLoginHasNoEmail").'</div>';
+							dol_syslog(__METHOD__.' password reset asked for login without email, id='.$edituser->id, LOG_WARNING);
+							$this->tpl->message.= '<div class="alert alert-info">'.$langs->trans($isanemail ? "IfEmailExistPasswordRequestSent" : "IfLoginExistPasswordRequestSent").'</div>';
 						}
 						else
 						{
@@ -158,7 +175,8 @@ class ForgottenPasswordController extends Controller
 									$this->tpl->message.= '</div>';
 									$this->username = '';
 								} else {
-									$this->tpl->message.= '<div class="text-danger">'.$edituser->error.'</div>';
+									dol_syslog(__METHOD__.' password reset mail failed: '.$edituser->error, LOG_ERR);
+									$this->tpl->message.= '<div class="text-danger">'.$langs->trans("ErrorFailedToChangePassword").'</div>';
 								}
 							}
 						}
@@ -177,6 +195,10 @@ class ForgottenPasswordController extends Controller
 	 */
 	public function display(){
 		global $conf, $langs;
+
+		if (!$this->checkAccess()) {
+			return $this->display404();
+		}
 
 		$this->loadTemplate('header');
 
