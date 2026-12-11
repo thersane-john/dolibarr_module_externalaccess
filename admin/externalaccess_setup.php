@@ -118,6 +118,10 @@ $item->fieldAttr = array('type'=>'url', 'placeholder'=>'http://');
 // Url du lien de retour
 $formSetup->newItem('EACCESS_ACTIVATE_FORGOT_PASSWORD_FEATURE')->setAsYesNo();
 
+// Customer login closed: only the public pages (no login) stay available
+$item = $formSetup->newItem('EACCESS_DISABLE_LOGIN')->setAsYesNo();
+$item->helpText = $langs->trans('EACCESS_DISABLE_LOGIN_HELP');
+
 
 
 /*

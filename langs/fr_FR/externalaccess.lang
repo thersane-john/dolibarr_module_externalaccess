@@ -248,3 +248,8 @@ VirtualHostsExtraFields = Attributs supplémentaires Hôte virtuel
 VirtalHostMapping = Hôtes virtuels
 EAVirtualHosts = Hôtes virtuels
 invalidDomain = Nom de domaine invalide
+
+# Customer login closed
+EACCESS_DISABLE_LOGIN = Fermer la connexion client
+EACCESS_DISABLE_LOGIN_HELP = Plus personne ne peut se connecter au portail et la page de mot de passe oublié est fermée. Seules les pages publiques (liens avec clé de sécurité, ex. documents partagés) restent accessibles. Les pages qui demandent une connexion redirigent vers l'URL du lien de retour, si elle est renseignée.
+EACCESS_LOGIN_CLOSED = L'espace client est fermé.

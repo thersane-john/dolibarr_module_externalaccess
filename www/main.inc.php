@@ -319,6 +319,26 @@ if (! empty($_SESSION["disablemodules"]))
  */
 $langs->load('externalaccess@externalaccess');
 $login='';
+
+// Customer login closed from the setup: only the controllers that need no login (public pages) stay available
+if (getDolGlobalInt('EACCESS_DISABLE_LOGIN') && ! defined('NOLOGIN') && !empty($context->controllerInstance->accessNeedLoggedUser))
+{
+	// A session opened before the closing must not stay usable
+	unset($_SESSION['dol_login'], $_SESSION['dol_authmode'], $_SESSION['urlfrom']);
+
+	$closedUrl = getDolGlobalString('EACCESS_GOBACK_URL');
+	if (preg_match('#^https?://#i', $closedUrl)) {
+		header('Location: '.$closedUrl);
+		exit;
+	}
+
+	http_response_code(403);
+	header('Content-Type: text/html; charset=UTF-8');
+	print '<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="robots" content="noindex"><title>'.dol_escape_htmltag($langs->trans('EACCESS_LOGIN_CLOSED')).'</title></head>';
+	print '<body style="font-family: sans-serif; text-align: center; margin-top: 15vh; color: #444;"><p>'.dol_escape_htmltag($langs->trans('EACCESS_LOGIN_CLOSED')).'</p></body></html>';
+	exit;
+}
+
 if (! defined('NOLOGIN') && !empty($context->controllerInstance->accessNeedLoggedUser))
 {
 	// $authmode lists the different means of identification to be tested in order of preference.

@@ -236,3 +236,8 @@ EAVirtualHosts = Virtual hosts
 invalidDomain = Invalid domain name
 EACCESS_FOLLOW_UP_EMAIL = Activate or deactivate the email field for ticket follow-up
 EACCESS_SEVERITY = Enable or disable the severity field on the ticket form
+
+# Customer login closed
+EACCESS_DISABLE_LOGIN = Close the customer login
+EACCESS_DISABLE_LOGIN_HELP = Nobody can log in to the portal any more and the forgotten password page is closed. Only the public pages (links with a security key, e.g. shared documents) stay available. Pages that need a login redirect to the return link URL, if filled in.
+EACCESS_LOGIN_CLOSED = The customer area is closed.

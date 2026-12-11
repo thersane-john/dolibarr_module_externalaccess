@@ -9,6 +9,10 @@ TODO : pour les options commencer à voir si possible de crééer des tab par el
 
 
 
+# RELEASE 1.45
+
+- NEW : Setting to close the customer login, only the public pages stay available - 1.45.0 - **11/12/2026**
+
 # RELEASE 1.44
 
 - FIX : Forgotten password: an empty reset request no longer validates, external users only, feature switch honoured - 1.44.2 - **11/12/2026**

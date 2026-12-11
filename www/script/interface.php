@@ -20,7 +20,8 @@ if ($reshook < 0) $context->setEventMessages($hookmanager->error,$hookmanager->e
 
 if (empty($reshook))
 {
-	if($context->action == 'productimg'){
+	// Product pictures are for logged users only: the controller parameter can make main.inc.php skip the login
+	if($context->action == 'productimg' && !empty($user->id)){
 		outputProductImg(GETPOST('p','int'), GETPOST('f','aZ'));
 	}
 

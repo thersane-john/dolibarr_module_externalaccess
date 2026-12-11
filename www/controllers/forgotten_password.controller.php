@@ -23,7 +23,8 @@ class ForgottenPasswordController extends Controller
 	 */
 	public function checkAccess() {
 		global $conf;
-		$this->accessRight = getDolGlobalString('EACCESS_ACTIVATE_FORGOT_PASSWORD_FEATURE');
+		// No password to recover when the customer login is closed
+		$this->accessRight = getDolGlobalString('EACCESS_ACTIVATE_FORGOT_PASSWORD_FEATURE') && !getDolGlobalInt('EACCESS_DISABLE_LOGIN');
 		return parent::checkAccess();
 	}
 
